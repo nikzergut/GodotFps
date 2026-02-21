@@ -1,0 +1,210 @@
+[gd_scene format=3 uid="uid://b5tci1gbf0d32"]
+
+[ext_resource type="Script" uid="uid://ur157fkj24g" path="res://player.gd" id="1_2venv"]
+[ext_resource type="Shader" uid="uid://dxuc6fmx8r8vs" path="res://scenes/test_level.gdshader" id="2_dw7u0"]
+[ext_resource type="Texture2D" uid="uid://dcgu8d5uxqxqt" path="res://ex_assets/citrus_orchard_puresky_4k.exr" id="2_paw1w"]
+[ext_resource type="PackedScene" uid="uid://cf45lkndjttsj" path="res://ex_assets/kenney_prototype-kit/Models/GLB format/wall-doorway-garage.glb" id="3_j6w7d"]
+[ext_resource type="Texture2D" uid="uid://cs3oeeb582ka0" path="res://assets/textures/Ground083_4K-JPG_Color_ps1.jpg" id="3_kpk0m"]
+[ext_resource type="Texture2D" uid="uid://cscuiirq5181" path="res://assets/textures/moon_macro_01_diff_4k_ps1.jpg" id="4_qs1vn"]
+[ext_resource type="PackedScene" uid="uid://c1gfwmq57y0be" path="res://ex_assets/kenney_prototype-kit/Models/GLB format/wall-round.glb" id="4_x4b8f"]
+[ext_resource type="Texture2D" uid="uid://b4yurvwnv33yi" path="res://assets/textures/Ground011_4K-JPG_Displacement_ps1.jpg" id="5_qs1vn"]
+[ext_resource type="PackedScene" uid="uid://dqyst4s31g0v3" path="res://ex_assets/kenney_prototype-kit/Models/GLB format/wall.glb" id="5_tmr53"]
+[ext_resource type="PackedScene" uid="uid://b1pn4l2wwh05p" path="res://ex_assets/kenney_prototype-kit/Models/GLB format/wall-corner.glb" id="6_qcd3b"]
+[ext_resource type="ArrayMesh" uid="uid://ccu2w4js1gky3" path="res://ex_assets/kenney_prototype-kit/Models/OBJ format/wall.obj" id="7_88ety"]
+[ext_resource type="Texture2D" uid="uid://7ad1is530h2k" path="res://ex_assets/kenney_prototype-kit/Models/Textures/variation-b.png" id="8_7gix3"]
+[ext_resource type="ArrayMesh" uid="uid://dyj5dtb7rxmx0" path="res://ex_assets/kenney_prototype-kit/Models/OBJ format/animal-bison.obj" id="9_7gix3"]
+[ext_resource type="Script" uid="uid://taiemguosy2f" path="res://scenes/control.gd" id="11_dw7u0"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kpk0m"]
+size = Vector3(1, 6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7gix3"]
+size = Vector3(50, 0.5, 50)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fyxdr"]
+render_priority = 0
+shader = ExtResource("2_dw7u0")
+shader_parameter/base_tex = ExtResource("3_kpk0m")
+shader_parameter/noise_tex1 = ExtResource("4_qs1vn")
+shader_parameter/noise_tex2 = ExtResource("5_qs1vn")
+shader_parameter/uv_scale = 60.0
+shader_parameter/noise1_strength = 1.0
+shader_parameter/noise1_scale = 4.37
+shader_parameter/noise2_strength = 0.64800003078
+shader_parameter/noise2_scale = 1.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_kpk0m"]
+size = Vector3(60, 0.5, 60)
+
+[sub_resource type="Shader" id="Shader_qs1vn"]
+code = "shader_type spatial;
+render_mode unshaded; // чтобы видеть чистый цвет без света (как PS1)
+
+uniform sampler2D base_tex : source_color;  // основная текстура (твой PNG 512x512)
+uniform sampler2D noise_tex;               // текстура шума (tileable noise)
+
+uniform float noise_strength : hint_range(0.0, 1.0) = 0.2; // сила шума
+uniform float noise_scale = 4.0;                           // частота тайлинга шума
+uniform float noise_speed = 0.2;                           // скорость анимации шума
+
+void fragment() {
+    // Базовая текстура (тайлится по обычным UV)
+    vec4 base_col = texture(base_tex, UV);
+
+    // Координаты для шума: чуть увеличиваем частоту + двигаем по времени
+    vec2 n_uv = UV * noise_scale + vec2(TIME * noise_speed, TIME * 0.37);
+
+    // Семплим шум (ожидаем grayscale, но берём .r на всякий)
+    float n = texture(noise_tex, n_uv).r * 2.0 - 1.0; // из [0,1] в [-1,1]
+
+    // Смешиваем базовый цвет и шум (мультипликативно, как грязь/зерно)
+    vec3 noisy = base_col.rgb * (1.0 + n * noise_strength);
+
+    ALBEDO = clamp(noisy, 0.0, 1.0);
+    ALPHA = base_col.a;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dw7u0"]
+render_priority = 0
+shader = SubResource("Shader_qs1vn")
+shader_parameter/noise_strength = 0.2
+shader_parameter/noise_scale = 4.0
+shader_parameter/noise_speed = 0.2
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_j6w7d"]
+panorama = ExtResource("2_paw1w")
+energy_multiplier = 0.5
+
+[sub_resource type="Sky" id="Sky_x4b8f"]
+sky_material = SubResource("PanoramaSkyMaterial_j6w7d")
+
+[sub_resource type="Environment" id="Environment_j6w7d"]
+background_mode = 2
+sky = SubResource("Sky_x4b8f")
+ambient_light_source = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7gix3"]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("8_7gix3")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ahbqi"]
+size = Vector3(0.2, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dw7u0"]
+albedo_texture = ExtResource("8_7gix3")
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ahbqi"]
+points = PackedVector3Array(-0.42309994, 0.4197643, 0.18851125, -0.09293079, 0.6998821, 0.16882479, 0.045898143, 0.68331474, 0.16698816, -0.16989999, 0.32835543, -0.22288074, 0.22877459, 0.0059902137, 0.1563, 0.24037594, 0.609624, -0.17747779, -0.33588168, 0.6851776, -0.1639639, -0.23459244, 0.0038552724, -0.15324762, 0.23445214, 0.0010448713, -0.15449621, -0.5431027, 0.2732761, 0.095267996, -0.23421603, 0.0058882106, 0.1563, 0.24007112, 0.60943353, 0.1813, -0.5431027, 0.2732761, -0.10460608, -0.25810277, 0.65573066, 0.22886106, -0.5747472, 0.4037387, 0.09051828, -0.27079684, 0.6559102, -0.22504015, 0.18906347, 0.6609365, -0.17748386, -0.2549107, 0.3169037, 0.22065015, 0.25666505, 0.36649588, 0.18855822, -0.34932974, 0.67358106, 0.16856746, 0.25666505, 0.36649588, -0.18460268, -0.4364614, 0.4197643, -0.18455571, -0.43962583, 0.62302786, -0.083799995, -0.5532175, 0.4010537, -0.0938, -0.093917, 0.69544065, -0.17541511, 0.18878463, 0.66069746, 0.1813, -0.019118626, 0.6423051, -0.21167508, -0.29789764, 0.69889706, 0.16839579, -0.26633182, 0.3171864, -0.21499386, -0.3466597, 0.64359045, -0.1999465, -0.34545365, 0.6290835, 0.20256844, 0.047518495, 0.6857931, -0.16427162)
+
+[node name="TestLevel" type="Node3D" unique_id=808581667]
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1820609922]
+transform = Transform3D(0.11, 0, 0, 0, 0.11, 0, 0, 0, 0.11, -2.3439913, 0.9431175, 8.888367)
+script = ExtResource("1_2venv")
+speed = 2.0
+
+[node name="Head" type="Node3D" parent="Player" unique_id=1535546640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3947086, -0.054527283)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head" unique_id=1687366227]
+transform = Transform3D(9.090909, 0, 0, 0, 9.090909, 0, 0, 0, 9.090909, 0, 0.05973053, 0)
+near = 0.001
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=864991333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.2776794, 0)
+shape = SubResource("BoxShape3D_kpk0m")
+
+[node name="Node3" type="Node" parent="." unique_id=184008829]
+
+[node name="Floor" type="StaticBody3D" parent="Node3" unique_id=1592381693]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Node3/Floor" unique_id=791841040]
+shape = SubResource("BoxShape3D_7gix3")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Node3/Floor" unique_id=157283035]
+material_override = SubResource("ShaderMaterial_fyxdr")
+mesh = SubResource("BoxMesh_kpk0m")
+surface_material_override/0 = SubResource("ShaderMaterial_dw7u0")
+
+[node name="Node" type="Node" parent="Node3" unique_id=1034080103]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Node3/Node" unique_id=273924879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+visible = false
+light_energy = 6.703
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Node3" unique_id=210417279]
+environment = SubResource("Environment_j6w7d")
+
+[node name="Node2" type="Node" parent="Node3" unique_id=1740768546]
+
+[node name="wall-doorway-garage2" parent="Node3/Node2" unique_id=1809233250 instance=ExtResource("3_j6w7d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.24020582, 11)
+
+[node name="wall-round2" parent="Node3/Node2" unique_id=2091551992 instance=ExtResource("4_x4b8f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.23737139, 9.8)
+
+[node name="wall-round3" parent="Node3/Node2" unique_id=1296871735 instance=ExtResource("4_x4b8f")]
+transform = Transform3D(2.9802322e-08, 0, -1, 0, 1, 0, 1, 0, 2.9802322e-08, 3.6, 0.23863156, 12.2)
+
+[node name="wall2" parent="Node3/Node2" unique_id=1992933118 instance=ExtResource("5_tmr53")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.6, 0.237, 9.4)
+
+[node name="wall3" parent="Node3/Node2" unique_id=142730472 instance=ExtResource("5_tmr53")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.5999999, 0.237, 9.4)
+
+[node name="wall4" parent="Node3/Node2" unique_id=2097248309 instance=ExtResource("5_tmr53")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.5999999, 0.237, 9.4)
+
+[node name="wall7" parent="Node3/Node2" unique_id=1965229750 instance=ExtResource("5_tmr53")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.6, 0.237, 12.599999)
+
+[node name="wall8" parent="Node3/Node2" unique_id=1180920678 instance=ExtResource("5_tmr53")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.5999999, 0.237, 12.599999)
+
+[node name="wall9" parent="Node3/Node2" unique_id=1427393566 instance=ExtResource("5_tmr53")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.5999999, 0.237, 12.599999)
+
+[node name="wall-corner2" parent="Node3/Node2" unique_id=1015645604 instance=ExtResource("6_qcd3b")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.4, 0.237, 12.2)
+
+[node name="wall-corner3" parent="Node3/Node2" unique_id=850641144 instance=ExtResource("6_qcd3b")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.4, 0.237, 9.8)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Node3/Node2" unique_id=1165957241]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.4, 0.237, 9.8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Node3/Node2/StaticBody3D" unique_id=1956998776]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.2017651, -0.00012207031, -1.4496516)
+mesh = ExtResource("7_88ety")
+surface_material_override/0 = SubResource("StandardMaterial3D_7gix3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Node3/Node2/StaticBody3D" unique_id=762903534]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1999998, 0.5, -1.449)
+shape = SubResource("BoxShape3D_ahbqi")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Node3" unique_id=1566546858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5187302, 0.25, 9.595612)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Node3/StaticBody3D" unique_id=1342241904]
+mesh = ExtResource("9_7gix3")
+surface_material_override/0 = SubResource("StandardMaterial3D_dw7u0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Node3/StaticBody3D" unique_id=1037107525]
+shape = SubResource("ConvexPolygonShape3D_ahbqi")
+
+[node name="Crosshair" type="CanvasLayer" parent="." unique_id=1672170962]
+
+[node name="Control" type="Control" parent="Crosshair" unique_id=1631833582]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("11_dw7u0")
+line_length = 8.0
+line_width = 1.0
