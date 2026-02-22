@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://xfhsfp4yu4lp"
+path="res://.godot/imported/shape-slope.obj-f1e634d890a14e1f2e9a544e570f7761.mesh"
+
+[deps]
+
+files=["res://.godot/imported/shape-slope.obj-f1e634d890a14e1f2e9a544e570f7761.mesh"]
+
+source_file="res://ex_assets/kenney_prototype-kit/Models/OBJ format/shape-slope.obj"
+dest_files=["res://.godot/imported/shape-slope.obj-f1e634d890a14e1f2e9a544e570f7761.mesh", "res://.godot/imported/shape-slope.obj-f1e634d890a14e1f2e9a544e570f7761.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

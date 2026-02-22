@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://m4q74i2wpv4x"]
+
+[ext_resource type="Script" uid="uid://nwkeeurjbxwp" path="res://scripts/Gun.gd" id="1_gp53h"]
+[ext_resource type="Script" uid="uid://cfttlap1ufi2p" path="res://scripts/GunControl.gd" id="2_h5px7"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ilvsw"]
+
+[node name="Gun" type="Node3D" unique_id=1160160032]
+script = ExtResource("1_gp53h")
+base_recoil_up = 7.0
+base_recoil_side = 4.0
+max_recoil_up = 32.0
+max_recoil_side = 16.0
+recoil_return_speed = 500.0
+
+[node name="GunModel" type="MeshInstance3D" parent="." unique_id=768932915]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CapsuleMesh_ilvsw")
+
+[node name="GunAim" type="Control" parent="." unique_id=847483418]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_h5px7")
+line_length = 6.0
+line_width = 1.0

@@ -1,11 +1,12 @@
 [gd_scene format=3 uid="uid://b5tci1gbf0d32"]
 
-[ext_resource type="Script" uid="uid://ur157fkj24g" path="res://player.gd" id="1_2venv"]
-[ext_resource type="Shader" uid="uid://dxuc6fmx8r8vs" path="res://scenes/test_level.gdshader" id="2_dw7u0"]
+[ext_resource type="Script" uid="uid://ur157fkj24g" path="res://scripts/Player.gd" id="1_2venv"]
+[ext_resource type="Shader" uid="uid://dxuc6fmx8r8vs" path="res://shaders/test_level.gdshader" id="2_dw7u0"]
+[ext_resource type="PackedScene" uid="uid://m4q74i2wpv4x" path="res://scenes/Gun.tscn" id="2_fptmo"]
 [ext_resource type="Texture2D" uid="uid://dcgu8d5uxqxqt" path="res://ex_assets/citrus_orchard_puresky_4k.exr" id="2_paw1w"]
 [ext_resource type="PackedScene" uid="uid://cf45lkndjttsj" path="res://ex_assets/kenney_prototype-kit/Models/GLB format/wall-doorway-garage.glb" id="3_j6w7d"]
-[ext_resource type="Texture2D" uid="uid://cs3oeeb582ka0" path="res://assets/textures/Ground083_4K-JPG_Color_ps1.jpg" id="3_kpk0m"]
-[ext_resource type="Texture2D" uid="uid://cscuiirq5181" path="res://assets/textures/moon_macro_01_diff_4k_ps1.jpg" id="4_qs1vn"]
+[ext_resource type="Texture2D" uid="uid://dmgceyhiycpxo" path="res://assets/textures/Ground083_4K-JPG_Color_dither_random-16bit-512x512-noise1.0-contrast0.1.jpg" id="3_qs1vn"]
+[ext_resource type="Texture2D" uid="uid://bsvyo8uleqboa" path="res://assets/textures/Ground011_4K-JPG_Roughness_dither_random-16bit-512x512-noise1.0-contrast0.1.jpg" id="4_qs1vn"]
 [ext_resource type="PackedScene" uid="uid://c1gfwmq57y0be" path="res://ex_assets/kenney_prototype-kit/Models/GLB format/wall-round.glb" id="4_x4b8f"]
 [ext_resource type="Texture2D" uid="uid://b4yurvwnv33yi" path="res://assets/textures/Ground011_4K-JPG_Displacement_ps1.jpg" id="5_qs1vn"]
 [ext_resource type="PackedScene" uid="uid://dqyst4s31g0v3" path="res://ex_assets/kenney_prototype-kit/Models/GLB format/wall.glb" id="5_tmr53"]
@@ -13,7 +14,8 @@
 [ext_resource type="ArrayMesh" uid="uid://ccu2w4js1gky3" path="res://ex_assets/kenney_prototype-kit/Models/OBJ format/wall.obj" id="7_88ety"]
 [ext_resource type="Texture2D" uid="uid://7ad1is530h2k" path="res://ex_assets/kenney_prototype-kit/Models/Textures/variation-b.png" id="8_7gix3"]
 [ext_resource type="ArrayMesh" uid="uid://dyj5dtb7rxmx0" path="res://ex_assets/kenney_prototype-kit/Models/OBJ format/animal-bison.obj" id="9_7gix3"]
-[ext_resource type="Script" uid="uid://taiemguosy2f" path="res://scenes/control.gd" id="11_dw7u0"]
+[ext_resource type="PackedScene" uid="uid://cxf8bs36w0x7q" path="res://scenes/crosshair.tscn" id="14_qs1vn"]
+[ext_resource type="PackedScene" uid="uid://51cmmu5jhpsk" path="res://scenes/Enemy.tscn" id="16_bakr3"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_kpk0m"]
 size = Vector3(1, 6, 1)
@@ -24,14 +26,14 @@ size = Vector3(50, 0.5, 50)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fyxdr"]
 render_priority = 0
 shader = ExtResource("2_dw7u0")
-shader_parameter/base_tex = ExtResource("3_kpk0m")
+shader_parameter/base_tex = ExtResource("3_qs1vn")
 shader_parameter/noise_tex1 = ExtResource("4_qs1vn")
 shader_parameter/noise_tex2 = ExtResource("5_qs1vn")
 shader_parameter/uv_scale = 60.0
-shader_parameter/noise1_strength = 1.0
-shader_parameter/noise1_scale = 4.37
-shader_parameter/noise2_strength = 0.64800003078
-shader_parameter/noise2_scale = 1.85
+shader_parameter/noise1_strength = 0.74000003515
+shader_parameter/noise1_scale = 7.535
+shader_parameter/noise2_strength = 0.406000019285
+shader_parameter/noise2_scale = 3.075
 
 [sub_resource type="BoxMesh" id="BoxMesh_kpk0m"]
 size = Vector3(60, 0.5, 60)
@@ -102,7 +104,7 @@ points = PackedVector3Array(-0.42309994, 0.4197643, 0.18851125, -0.09293079, 0.6
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1820609922]
 transform = Transform3D(0.11, 0, 0, 0, 0.11, 0, 0, 0, 0.11, -2.3439913, 0.9431175, 8.888367)
 script = ExtResource("1_2venv")
-speed = 2.0
+speed = 5.0
 
 [node name="Head" type="Node3D" parent="Player" unique_id=1535546640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3947086, -0.054527283)
@@ -111,9 +113,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3947086, -0.054527283)
 transform = Transform3D(9.090909, 0, 0, 0, 9.090909, 0, 0, 0, 9.090909, 0, 0.05973053, 0)
 near = 0.001
 
+[node name="Gun" parent="Player/Head" unique_id=1160160032 instance=ExtResource("2_fptmo")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, -1.0292516, -1.2148285)
+fire_rate = 0.11
+max_recoil_up = 32.0
+max_recoil_side = 16.0
+recoil_return_speed = 5.0
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=864991333]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.2776794, 0)
 shape = SubResource("BoxShape3D_kpk0m")
+debug_color = Color(0.654902, 0, 0.050980393, 0.972549)
 
 [node name="Node3" type="Node" parent="." unique_id=184008829]
 
@@ -126,13 +136,6 @@ shape = SubResource("BoxShape3D_7gix3")
 material_override = SubResource("ShaderMaterial_fyxdr")
 mesh = SubResource("BoxMesh_kpk0m")
 surface_material_override/0 = SubResource("ShaderMaterial_dw7u0")
-
-[node name="Node" type="Node" parent="Node3" unique_id=1034080103]
-
-[node name="OmniLight3D" type="OmniLight3D" parent="Node3/Node" unique_id=273924879]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
-visible = false
-light_energy = 6.703
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Node3" unique_id=210417279]
 environment = SubResource("Environment_j6w7d")
@@ -194,17 +197,10 @@ surface_material_override/0 = SubResource("StandardMaterial3D_dw7u0")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Node3/StaticBody3D" unique_id=1037107525]
 shape = SubResource("ConvexPolygonShape3D_ahbqi")
 
-[node name="Crosshair" type="CanvasLayer" parent="." unique_id=1672170962]
+[node name="Crosshair" parent="." unique_id=1016899537 instance=ExtResource("14_qs1vn")]
+visible = false
 
-[node name="Control" type="Control" parent="Crosshair" unique_id=1631833582]
-layout_mode = 3
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("11_dw7u0")
-line_length = 8.0
-line_width = 1.0
+[node name="Enemy" parent="." unique_id=1588125773 instance=ExtResource("16_bakr3")]
+
+[node name="Enemy2" parent="." unique_id=917079775 instance=ExtResource("16_bakr3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0903883, 0.25, -0.09609938)
